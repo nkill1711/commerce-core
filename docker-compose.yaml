@@ -1,20 +1,35 @@
-
 services:
   postgres:
     image: postgres:17
     container_name: commercecore-postgres
     restart: unless-stopped
-
     environment:
       POSTGRES_DB: commerce_core
       POSTGRES_USER: commerce_user
       POSTGRES_PASSWORD: commerce123
-
     ports:
       - "5432:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U commerce_user -d commerce_core"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: commercecore-app
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/commerce_core
+      SPRING_DATASOURCE_USERNAME: commerce_user
+      SPRING_DATASOURCE_PASSWORD: commerce123
 
 volumes:
   postgres_data:
