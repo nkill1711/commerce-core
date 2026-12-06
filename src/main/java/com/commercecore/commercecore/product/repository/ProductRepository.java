@@ -1,6 +1,5 @@
 package com.commercecore.commercecore.product.repository;
 
-import com.commercecore.commercecore.customer.entity.Customer;
 import com.commercecore.commercecore.product.entity.Product;
 import java.util.List;
 import java.util.Optional;
