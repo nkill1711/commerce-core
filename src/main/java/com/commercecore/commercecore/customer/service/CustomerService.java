@@ -1,5 +1,8 @@
+
 package com.commercecore.commercecore.customer.service;
 
+import com.commercecore.commercecore.common.exception.DuplicateResourceException;
+import com.commercecore.commercecore.common.exception.ResourceNotFoundException;
 import com.commercecore.commercecore.customer.dto.CustomerRequest;
 import com.commercecore.commercecore.customer.dto.CustomerResponse;
 import com.commercecore.commercecore.customer.entity.Customer;
@@ -20,7 +23,7 @@ public class CustomerService {
   public CustomerResponse createCustomer(CustomerRequest request) {
 
     if (customerRepository.existsByEmail(request.getEmail())) {
-      throw new IllegalArgumentException("Email is already registered");
+      throw new DuplicateResourceException("Email is already registered");
     }
 
     Customer customer = new Customer();
@@ -45,9 +48,10 @@ public class CustomerService {
   public CustomerResponse getCustomerById(Long id) {
 
     Customer customer =
-        customerRepository
-            .findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + id));
+            customerRepository
+                    .findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Customer not found with ID: " + id));
 
     return mapToResponse(customer);
   }
@@ -57,8 +61,8 @@ public class CustomerService {
   public List<CustomerResponse> searchCustomers(String name) {
 
     return customerRepository.findByNameContainingIgnoreCase(name).stream()
-        .map(this::mapToResponse)
-        .toList();
+            .map(this::mapToResponse)
+            .toList();
   }
 
   // Update customer
@@ -66,13 +70,14 @@ public class CustomerService {
   public CustomerResponse updateCustomer(Long id, CustomerRequest request) {
 
     Customer customer =
-        customerRepository
-            .findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + id));
+            customerRepository
+                    .findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Customer not found with ID: " + id));
 
     if (!customer.getEmail().equalsIgnoreCase(request.getEmail())
-        && customerRepository.existsByEmail(request.getEmail())) {
-      throw new IllegalArgumentException("Email is already registered");
+            && customerRepository.existsByEmail(request.getEmail())) {
+      throw new DuplicateResourceException("Email is already registered");
     }
 
     customer.setName(request.getName());
@@ -89,7 +94,7 @@ public class CustomerService {
   public void deleteCustomer(Long id) {
 
     if (!customerRepository.existsById(id)) {
-      throw new IllegalArgumentException("Customer not found with ID: " + id);
+      throw new ResourceNotFoundException("Customer not found with ID: " + id);
     }
 
     customerRepository.deleteById(id);
@@ -99,10 +104,10 @@ public class CustomerService {
   private CustomerResponse mapToResponse(Customer customer) {
 
     return new CustomerResponse(
-        customer.getId(),
-        customer.getName(),
-        customer.getEmail(),
-        customer.getPhone(),
-        customer.getCreatedAt());
+            customer.getId(),
+            customer.getName(),
+            customer.getEmail(),
+            customer.getPhone(),
+            customer.getCreatedAt());
   }
 }

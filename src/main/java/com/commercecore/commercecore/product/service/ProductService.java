@@ -1,5 +1,8 @@
+
 package com.commercecore.commercecore.product.service;
 
+import com.commercecore.commercecore.common.exception.DuplicateResourceException;
+import com.commercecore.commercecore.common.exception.ResourceNotFoundException;
 import com.commercecore.commercecore.product.dto.ProductRequest;
 import com.commercecore.commercecore.product.dto.ProductResponse;
 import com.commercecore.commercecore.product.entity.Product;
@@ -20,7 +23,7 @@ public class ProductService {
   public ProductResponse createProduct(ProductRequest request) {
 
     if (productRepository.existsBySku(request.getSku())) {
-      throw new IllegalArgumentException("Product with this SKU already exists");
+      throw new DuplicateResourceException("Product with this SKU already exists");
     }
 
     Product product = new Product();
@@ -49,9 +52,10 @@ public class ProductService {
   public ProductResponse getProductById(Long id) {
 
     Product product =
-        productRepository
-            .findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + id));
+            productRepository
+                    .findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Product not found with ID: " + id));
 
     return mapToResponse(product);
   }
@@ -61,8 +65,8 @@ public class ProductService {
   public List<ProductResponse> searchProducts(String name) {
 
     return productRepository.findByNameContainingIgnoreCase(name).stream()
-        .map(this::mapToResponse)
-        .toList();
+            .map(this::mapToResponse)
+            .toList();
   }
 
   // UPDATE PRODUCT
@@ -70,14 +74,15 @@ public class ProductService {
   public ProductResponse updateProduct(Long id, ProductRequest request) {
 
     Product product =
-        productRepository
-            .findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + id));
+            productRepository
+                    .findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Product not found with ID: " + id));
 
     if (!product.getSku().equalsIgnoreCase(request.getSku())
-        && productRepository.existsBySku(request.getSku())) {
+            && productRepository.existsBySku(request.getSku())) {
 
-      throw new IllegalArgumentException("Product with this SKU already exists");
+      throw new DuplicateResourceException("Product with this SKU already exists");
     }
 
     product.setName(request.getName());
@@ -97,7 +102,7 @@ public class ProductService {
   public void deleteProduct(Long id) {
 
     if (!productRepository.existsById(id)) {
-      throw new IllegalArgumentException("Product not found with ID: " + id);
+      throw new ResourceNotFoundException("Product not found with ID: " + id);
     }
 
     productRepository.deleteById(id);
@@ -107,14 +112,14 @@ public class ProductService {
   private ProductResponse mapToResponse(Product product) {
 
     return new ProductResponse(
-        product.getId(),
-        product.getName(),
-        product.getSku(),
-        product.getDescription(),
-        product.getSellingPrice(),
-        product.getCostPrice(),
-        product.getUnit(),
-        product.getActive(),
-        product.getCreatedAt());
+            product.getId(),
+            product.getName(),
+            product.getSku(),
+            product.getDescription(),
+            product.getSellingPrice(),
+            product.getCostPrice(),
+            product.getUnit(),
+            product.getActive(),
+            product.getCreatedAt());
   }
 }
